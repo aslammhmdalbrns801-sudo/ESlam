@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كشاف الويب</title>
+    <style>
+        body { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: #222; color: white; font-family: sans-serif; }
+        button { padding: 20px 40px; font-size: 20px; cursor: pointer; border: none; border-radius: 50px; background: #ffcc00; color: #000; font-weight: bold; }
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <h2>التحكم بالكشاف</h2>
+    <button id="toggleBtn">تشغيل الكشاف</button>
+
+    <script>
+        const btn = document.getElementById('toggleBtn');
+        let stream = null;
+
+        btn.addEventListener('click', async () => {
+            try {
+                if (!stream) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                    const track = stream.getVideoTracks()[0];
+                    await track.applyConstraints({ advanced: [{ torch: true }] });
+                    btn.innerText = "إطفاء الكشاف";
+                    btn.style.background = "#ff4444";
+                } else {
+                    const track = stream.getVideoTracks()[0];
+                    await track.applyConstraints({ advanced: [{ torch: false }] });
+                    stream.getTracks().forEach(t => t.stop());
+                    stream = null;
+                    btn.innerText = "تشغيل الكشاف";
+                    btn.style.background = "#ffcc00";
+                }
+            } catch (err) {
+                alert("عذراً، متصفحك أو جهازك لا يدعم التحكم بالكشاف.");
+            }
+        });
+    </script>
+</body>
+</html>
